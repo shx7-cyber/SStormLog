@@ -1,18 +1,28 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, timestamp, integer } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+export const storms = pgTable("storms", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  date: timestamp("date").notNull(),
+  type: text("type").notNull(), // e.g., MCs, Supercell, Single cell, Multicell
+  severity: text("severity").notNull(), // e.g., High, Medium, Low
+  hailSize: text("hail_size"),
+  description: text("description"),
+  mediaUrls: text("media_urls").array().default([]),
+  radarUrls: text("radar_urls").array().default([]),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const insertStormSchema = createInsertSchema(storms).omit({ 
+  id: true, 
+  createdAt: true 
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export type Storm = typeof storms.$inferSelect;
+export type InsertStorm = z.infer<typeof insertStormSchema>;
+
+export const adminAuthSchema = z.object({
+  password: z.string()
+});
